@@ -1,11 +1,13 @@
 from hmac import new
 import numpy as np
 class GradientDescent:
-    def __init__(self, x_train: np.array, y_train: np.array, weights: np.array):
+    def __init__(self, x_train: np.array, y_train: np.array, weights: np.array = None):
         self.__X_train = x_train #m*n 
         self.__y_train = y_train #m*1
-        self._weights = weights #n*1
         self._m = len(y_train)
+        self._weights = weights
+        if weights == None:
+            self._weights = np.zeros(self._m)
         self._b = 0
     def gradient_linear_regression(self, y_pred:np.array):
         error = y_pred - self.__y_train
