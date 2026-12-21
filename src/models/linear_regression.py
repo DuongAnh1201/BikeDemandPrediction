@@ -17,32 +17,35 @@ class LinearRegression:
             self._y_pred = self._gradient.hypothesis_model()
             print(f"Epoch : {i} ------ Loss Function: {self.mean_square_error()} ------ {self._y_pred}")
 
+    def _step(self, X_batch, y_batch):
+        """One weight update using only the given batch."""
+        self._gradient.set_X_train(X_batch)
+        self._gradient.set_y_train(y_batch)
+        y_pred = self._gradient.hypothesis_model()  # predict on this batch
+        self._gradient.gradient_linear_regression(y_pred)
+        self._gradient.gradient_descent_linear_regression(self._LEARNING_RATE)
+
+    def _update_full_prediction(self):
+        """Restore the full dataset and predict on it, so the loss covers every row."""
+        self._gradient.set_X_train(self._X_train)
+        self._gradient.set_y_train(self._y_train)
+        self._y_pred = self._gradient.hypothesis_model()
+
     def train_mini_batch(self, epochs: int, batch_size: int):
-        for i in range(epochs):
+        for epoch in range(epochs):
             indices = np.random.permutation(self._m)
-            X_train_shuffled = self._X_train[indices]
-            y_train_shuffled = self._y_train[indices]
             for start in range(0, self._m, batch_size):
-                end = start + batch_size
-                self._gradient.set_X_train(X_train_shuffled[start:end])
-                self._gradient.set_y_train(y_train_shuffled[start:end])
-                self._gradient.gradient_linear_regression(self._y_pred)
-                self._gradient.gradient_descent_linear_regression(self._LEARNING_RATE)
-                self._y_pred = self._gradient.hypothesis_model()
-            print(f"Epoch : {i} ------ Loss Function: {self.mean_square_error()} ------ {self._y_pred}")
+                batch = indices[start:start + batch_size]
+                self._step(self._X_train[batch], self._y_train[batch])
+            self._update_full_prediction()
+            print(f"Epoch : {epoch} ------ Loss Function: {self.mean_square_error()}")
 
     def train_stochastic(self, epochs: int):
         for epoch in range(epochs):
-            indices = np.random.permutation(self._m)
-            for i in indices:
-                new_X_train = self._X_train[i:i+1]
-                new_y_train = self._y_train[i:i+1]
-                self._gradient.set_X_train(new_X_train)
-                self._gradient.set_y_train(new_y_train)
-                self._gradient.gradient_linear_regression(self._y_pred)
-                self._gradient.gradient_descent_linear_regression(self._LEARNING_RATE)
-                self._y_pred = self._gradient.hypothesis_model()
-            print(f"Epoch : {epoch} ------ Loss Function: {self.mean_square_error()} ------ {self._y_pred}")
+            for i in np.random.permutation(self._m):
+                self._step(self._X_train[i:i+1], self._y_train[i:i+1])
+            self._update_full_prediction()
+            print(f"Epoch : {epoch} ------ Loss Function: {self.mean_square_error()}")
 
     def mean_square_error(self):
         error = self._y_train - self._y_pred

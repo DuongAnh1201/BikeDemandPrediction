@@ -14,7 +14,7 @@ class GradientDescent:
 
     def set_y_train(self, new_y_train):
         self.__y_train = new_y_train
-        
+        self._m = len(new_y_train)
     def hypothesis_model(self):
         self._y_pred = self.__X_train@self._weights + self._b
         return self._y_pred
