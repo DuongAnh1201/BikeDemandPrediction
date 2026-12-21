@@ -22,9 +22,6 @@ class BaseModel:
         mse_base_model = mse(self.__y_test, self.__y_pred)
         return mse_base_model
 
-    def accuracy(self):
-        return accuracy_score(self.__y_test, self.__y_pred)
-
     
 
 
