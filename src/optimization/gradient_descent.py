@@ -9,6 +9,12 @@ class GradientDescent:
             self._weights = np.zeros(len(self.__X_train[0]))
         self._b = 0
 
+    def set_X_train(self, new_X_train):
+        self.__X_train = new_X_train
+
+    def set_y_train(self, new_y_train):
+        self.__y_train = new_y_train
+        
     def hypothesis_model(self):
         self._y_pred = self.__X_train@self._weights + self._b
         return self._y_pred
