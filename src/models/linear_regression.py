@@ -10,12 +10,24 @@ class LinearRegression:
         self._X_train = X_train
         self._m = len(y_train)
         self._y_pred = self._gradient.hypothesis_model()
-    def train_batch(self, epoch: int):
-        for i in range(epoch):
+    def train_batch(self, epochs: int):
+        for i in range(epochs):
             self._gradient.gradient_linear_regression(self._y_pred)
             self._gradient.gradient_descent_linear_regression(self._LEARNING_RATE)
             self._y_pred = self._gradient.hypothesis_model()
             print(f"Epoch : {i} ------ Loss Function: {self.mean_square_error()} ------ {self._y_pred}")
+
+    def train_mini_batch(self, epochs: int, batch_size: int):
+        for i in range(epochs):
+            indices = np.random.permutation(self._m)
+            X_train_shuffled = self._X_train[indices]
+            y_train_shuffled = self._y_train[indices]
+            for start in range(batch_size):
+                end = start + batch_size
+                self._gradient.gradient_linear_regression(self._y_pred)
+                self._gradient.gradient_descent_linear_regression(self._LEARNING_RATE)
+                self._y_pred = self._gradient.hypothesis_model()
+                print(f"Epoch : {i} ------Batch Number: {start} ------ Loss Function: {self.mean_square_error()} ------ {self._y_pred}")
 
     def mean_square_error(self):
         error = self._y_train - self._y_pred
@@ -24,10 +36,24 @@ class LinearRegression:
         return mse
 
 def main():
-    X = np.array([[1,2,3], [2,3,4]])
-    Y = np.array([1,2])
+    # X = np.array([[1,2,3], [2,3,4]])
+    # Y = np.array([1,2])
+    # linear_regression = LinearRegression(X, Y)
+    # linear_regression.train_batch(10)
+    # 6 samples, 3 features (so batch_size=2 creates 3 mini-batches per epoch)
+    X = np.array([
+        [1, 2, 3],
+        [2, 3, 4],
+        [3, 4, 5],
+        [4, 5, 6],
+        [5, 6, 7],
+        [6, 7, 8],
+    ], dtype=float)
+    Y = np.array([1, 2, 3, 4, 5, 6], dtype=float)
+
     linear_regression = LinearRegression(X, Y)
-    linear_regression.train_batch(10)
+    linear_regression.train_mini_batch(epochs=10, batch_size=2)
+
 
 if __name__ == "__main__":
     main()
