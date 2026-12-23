@@ -47,6 +47,10 @@ class LinearRegression:
             self._update_full_prediction()
             print(f"Epoch : {epoch} ------ Loss Function: {self.mean_square_error()}")
 
+    def predict(self, X):
+        """Predict with the learned weights, without touching the training data."""
+        return X @ self._gradient._weights + self._gradient._b
+
     def mean_square_error(self):
         error = self._y_train - self._y_pred
         error_square = np.square(error)
